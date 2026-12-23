@@ -213,17 +213,18 @@ test('a custom alias blocks new skills with that invocation name, and stale draf
 test('a late scan cannot republish a removed directory or a disabled source', async (t) => {
   const { m, root, write, begin, names } = await fixture(t)
   await write(join(root, 'one'))
-  const read = Promise.withResolvers()
+  let reading = false
   const release = Promise.withResolvers()
   m.external = async () => {
-    read.resolve()
+    reading = true
     return release.promise
   }
   await begin()
-  await read.promise
+  // The monitor's unref'ed timer alone cannot keep a test process alive.
+  await until(() => reading)
   await m.configure({ roots: [], revision: m.read().revision })
   release.resolve(new Set())
-  await sleep(550)
+  await until(() => !m.monitor.running && !m.monitor.pending)
   assert.deepEqual(await names(), [])
   assert.equal(m.monitor.watches.size, 0)
   assert.equal((await m.status()).inventory.rows.length, 0)
