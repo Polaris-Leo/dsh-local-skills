@@ -1,0 +1,68 @@
+{
+  "name": "@nakiripolaris/dsh-local-skills",
+  "version": "0.1.14",
+  "description": "从多个本地目录递归发现、去重和加载 DeepSeek Harness 技能",
+  "author": "Polaris-Leo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Polaris-Leo/dsh-local-skills.git"
+  },
+  "homepage": "https://github.com/Polaris-Leo/dsh-local-skills#readme",
+  "bugs": {
+    "url": "https://github.com/Polaris-Leo/dsh-local-skills/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "agent-skills",
+    "local-skills"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.19.0 || >=24",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "src/*.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "diff": "9.0.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "semver": "7.8.6"
+  }
+}

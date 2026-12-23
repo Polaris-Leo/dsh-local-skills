@@ -1,0 +1,3 @@
+- insert:
+    - id: local-skills
+      name: '@nakiripolaris/dsh-local-skills'
