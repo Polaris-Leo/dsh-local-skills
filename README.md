@@ -9,13 +9,13 @@
 **Desktop** 首次使用时先打开一次桌面应用。等正在运行的任务完成后完全退出应用，执行以下命令，再重新打开应用。
 
 ```sh
-dsh plugin --profile desktop add @nakiripolaris/dsh-local-skills@0.1.14 --ignore-scripts
+dsh plugin --profile desktop add @nakiripolaris/dsh-local-skills@0.1.15 --ignore-scripts
 ```
 
 **Web** 在运行 DSH 的机器上执行以下命令，然后重启 Web 宿主。
 
 ```sh
-dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.14 --ignore-scripts
+dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.15 --ignore-scripts
 ```
 
 插件声明支持 DSH `>=0.3.0-rc.1 <0.4.0-0` 和 Node.js `^22.19.0 || >=24`。已验证 DSH 0.3.0-rc.1 至 rc.4 的 Web 端及 macOS 上的 rc.4 Desktop。
@@ -28,6 +28,7 @@ dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.14 --ignore-scr
 
 ## 添加和管理目录
 
+- 在 Windows 桌面客户端，**添加目录** 和编辑时的 **浏览** 会优先打开系统文件夹选择器。取消选择会保留编辑中的路径。如果窗口没有出现，可点 **改为输入路径**。Web、其他平台和未提供原生接口的客户端沿用 DSH 的目录选择方式。
 - 用 **添加目录** 浏览文件夹，用 **输入路径** 输入绝对路径或粘贴多行路径。也可选择 `~/.claude`、`~/.codex`、`~/.agents/skills` 等快捷目录。若只想使用个人技能，优先选择具体的 `~/.claude/skills` 或 `~/.codex/skills`，避免加载工具缓存的历史副本。
 - 可添加工具根目录、技能集合或单个技能目录。搜索支持名称和完整路径。相同实际路径只保留一行。末级目录重名时逐级补上父目录，如 `工作/.codex/skills` 与 `个人/.codex/skills`。筛选不会改变名称。
 - 添加、编辑、移除和启停即时保存。停用目录会暂停该来源并保留选择和上次统计，重新启用后读取最新内容。临时不可读的目录保留配置，恢复后自动重试。移除目录不会删除源文件。

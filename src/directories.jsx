@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { useState } from 'react'
 import { directoryStats } from './inventory.js'
+import { directoryPickerSlot } from './directory-picker.mjs'
 import { Conflicts } from './conflicts.jsx'
 import { Button, Input, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
 
@@ -139,11 +140,11 @@ export function Directories({
   )
   const active = stats.find((s) => s.root === drill?.path && s.at)
   const [search, filter] = useState('')
-  const [picking, pick] = useState(false)
+  const [pickerSlot, setPickerSlot] = useState(null)
   const [notice, warn] = useState('')
   const term = search.trim().toLowerCase()
   const rows = roots.filter((path) => path.toLowerCase().includes(term))
-  const locked = !!busy || picking
+  const locked = !!busy || !!pickerSlot
   const full = roots.length >= 32
   const button = (text, click, disabled = false, variant = 'ghost') => (
     <Button type="button" size="sm" variant={variant} disabled={locked || disabled} onClick={click}>
@@ -156,12 +157,12 @@ export function Directories({
     edit({ original, value: original })
   }
   function close() {
-    pick(false)
+    setPickerSlot(null)
     edit(null)
     warn('')
   }
   function accept(...paths) {
-    pick(false)
+    setPickerSlot(null)
     warn('')
     const previous = editor?.original
     run(
@@ -196,7 +197,12 @@ export function Directories({
   function browse() {
     setDrill(null)
     warn('')
-    pick(true)
+    setPickerSlot(directoryPickerSlot(globalThis))
+  }
+  function enterPath() {
+    // Unmount DSH's picker so a late native result cannot replace the draft.
+    setPickerSlot(null)
+    if (!editor) start()
   }
   const blocked = locked || !!editor || !!scan
   return (
@@ -264,16 +270,24 @@ export function Directories({
           </div>
         </form>
       )}
-      {picking &&
+      {pickerSlot === 'directory.browser.native' && (
+        <div className="ls-row">
+          <span className="ls-sub">未看到系统窗口？</span>
+          <Button type="button" size="sm" variant="outline" onClick={enterPath}>
+            改为输入路径
+          </Button>
+        </div>
+      )}
+      {pickerSlot &&
         renderFactorySlot(
-          'directory.browser',
+          pickerSlot,
           {
             open: true,
             busy: false,
             onPicked: (path) => accept(path),
-            onCancel: () => pick(false),
+            onCancel: () => setPickerSlot(null),
             onError: () => {
-              pick(false)
+              setPickerSlot(null)
               warn('无法打开选择器，请使用输入路径。')
             },
           },
@@ -281,7 +295,7 @@ export function Directories({
             fallback: (
               <div className="ls-row">
                 目录选择器不可用，请直接输入路径。
-                <Button size="sm" onClick={() => pick(false)}>
+                <Button size="sm" onClick={() => setPickerSlot(null)}>
                   关闭
                 </Button>
               </div>
