@@ -1,6 +1,6 @@
 {
   "name": "@nakiripolaris/dsh-local-skills",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "从多个本地目录递归发现、去重和加载 DeepSeek Harness 技能",
   "author": "Polaris-Leo",
   "repository": {
