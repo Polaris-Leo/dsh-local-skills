@@ -210,8 +210,10 @@ test('owner, writable profile and lifecycle required for scanning', async (t) =>
 
 test('host compatibility excludes unsupported prereleases', async () => {
   const { engines } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
-  for (const v of ['0.3.0-rc.1', '0.3.0-rc.4', '0.3.1', '0.3.0-rc.5', '0.4.0-rc.1', '0.4.0', '0.4.1']) assert(semver.satisfies(v, engines.dsh))
-  for (const v of ['0.3.0-alpha.1', '0.3.1-rc.1', '0.4.0-alpha.3', '0.4.0-rc.0', '0.4.1-rc.1', '0.5.0-rc.1', '0.5.0'])
+  const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url)))
+  assert.deepEqual(lock.packages[''].engines, engines)
+  for (const v of ['0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.4.1', '0.4.99']) assert(semver.satisfies(v, engines.dsh))
+  for (const v of ['0.2.2', '0.3.0-rc.1', '0.3.0-rc.5', '0.3.0', '0.3.99', '0.4.0-alpha.3', '0.4.0-rc.0', '0.4.1-rc.1', '0.5.0-rc.1', '0.5.0'])
     assert(!semver.satisfies(v, engines.dsh))
 })
 
