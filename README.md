@@ -9,16 +9,16 @@
 **Desktop** 首次使用时先打开一次桌面应用。等正在运行的任务完成后完全退出应用，执行以下命令，再重新打开应用。
 
 ```sh
-dsh plugin --profile desktop add @nakiripolaris/dsh-local-skills@0.1.16 --ignore-scripts
+dsh plugin --profile desktop add @nakiripolaris/dsh-local-skills@0.1.17 --ignore-scripts
 ```
 
 **Web** 在运行 DSH 的机器上执行以下命令，然后重启 Web 宿主。
 
 ```sh
-dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.16 --ignore-scripts
+dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.17 --ignore-scripts
 ```
 
-插件声明支持 DSH `>=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0` 和 Node.js `^22.19.0 || >=24`。已验证 DSH 0.3.0-rc.1 至 rc.5 和 0.4.0-rc.1 的 Web 端及 macOS 上的 rc.4 Desktop。
+插件声明支持 DSH `>=0.4.0-rc.1 <0.5.0-0` 和 Node.js `^22.19.0 || >=24`。已验证 DSH 0.4.0-rc.1 的 Web 端。
 
 ## 第一次使用
 
@@ -91,4 +91,4 @@ dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.16 --ignore-scr
 
 ## 插件开发
 
-目标为 DSH 0.3 和 0.4，Node.js 22.19+ 或 24+。在源码目录执行 `npm ci`、`npm test`、`npm pack`。插件由 DSH 管理。开发时使用独立的 `DSH_HOME` 和宿主的 `dsh plugin --profile desktop add <归档路径> --ignore-scripts`，先完全退出测试实例再安装，安装后保留归档路径。Web 使用 `--profile web`。
+目标为 DSH 0.4，Node.js 22.19+ 或 24+。在源码目录执行 `npm ci`、`npm test`、`npm pack`。插件由 DSH 管理。开发时使用独立的 `DSH_HOME` 和宿主的 `dsh plugin --profile desktop add <归档路径> --ignore-scripts`，先完全退出测试实例再安装，安装后保留归档路径。Web 使用 `--profile web`。
