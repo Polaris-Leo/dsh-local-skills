@@ -23,12 +23,15 @@ export function directoryLabels(roots) {
 // Overlapping roots must not give the same file two independent switches
 // or count it as its own duplicate.
 export function owner(roots, path) {
-  let match
-  for (const root of roots) {
-    const sep = separator(root)
-    if ((path === root || path.startsWith(root + sep)) && (!match || root.length > match.length)) match = root
+  // Start with the most specific path. Bulk callers reuse a Set for all rows.
+  const sep = separator(path)
+  let candidate = path
+  while (candidate) {
+    if (roots instanceof Set ? roots.has(candidate) : roots.includes(candidate)) return candidate
+    const end = candidate.lastIndexOf(sep)
+    if (end < 0) break
+    candidate = candidate.slice(0, end)
   }
-  return match
 }
 
 export function paused(state, path) {
@@ -36,8 +39,9 @@ export function paused(state, path) {
 }
 
 export function subset(inventory, roots) {
-  const scanned = inventory?.scanned.filter((x) => roots.includes(x.root)) ?? []
-  const rows = inventory?.rows.filter((x) => roots.includes(x.root) && owner(roots, x.path) === x.root) ?? []
+  const index = roots instanceof Set ? roots : new Set(roots)
+  const scanned = inventory?.scanned.filter((x) => index.has(x.root)) ?? []
+  const rows = inventory?.rows.filter((x) => index.has(x.root) && owner(index, x.path) === x.root) ?? []
   return { scanned, rows }
 }
 
@@ -55,13 +59,14 @@ export function overlay(saved, draft, roots) {
 
 export function mergeInventory(previous, roots, result, external) {
   const updated = new Set(result.roots)
-  const inventory = subset(previous, roots)
+  const index = new Set(roots)
+  const inventory = subset(previous, index)
   const scanned = inventory.scanned.filter((s) => !updated.has(s.root))
   const rows = inventory.rows.filter((row) => !updated.has(row.root))
   const at = Date.now()
   for (const root of updated) scanned.push({ root, at })
   for (const { key, name, paths } of result.items) {
-    for (const path of paths) rows.push({ key, name, path, root: owner(roots, path) })
+    for (const path of paths) rows.push({ key, name, path, root: owner(index, path) })
   }
   return {
     scanned,
@@ -90,12 +95,18 @@ export function classify(rows) {
 export function directoryStats(roots, inventory, disabled = [], choices = []) {
   const selected = new Map(choices.map((row) => [row.name, row]))
   const { scanned, rows } = subset(inventory, roots)
-  const all = classify(rows.filter((row) => !disabled.includes(row.root)))
+  const inactive = new Set(disabled)
+  const groups = new Map(roots.map((root) => [root, []]))
+  for (const row of classify(rows.filter((row) => !inactive.has(row.root)))) groups.get(row.root).push(row)
   // Offline evidence is useful in its own drilldown but should never make
   // an active directory appear to have duplicates or unresolved conflicts.
-  const previous = disabled.length ? classify(rows) : []
+  if (inactive.size) {
+    for (const row of classify(rows)) {
+      if (inactive.has(row.root)) groups.get(row.root).push(row)
+    }
+  }
   return roots.map((root) => {
-    const matches = (disabled.includes(root) ? previous : all).filter((row) => row.root === root)
+    const matches = groups.get(root)
     return {
       root,
       at: scanned.find((x) => x.root === root)?.at,

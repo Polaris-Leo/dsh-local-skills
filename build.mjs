@@ -16,6 +16,7 @@ await build({
   outfile: 'lib/client.js',
   bundle: true,
   format: 'cjs',
+  minify: true,
   target: 'es2022',
   define: { __SEARCH_WORKER__: JSON.stringify(worker.outputFiles[0].text) },
   charset: 'utf8',
