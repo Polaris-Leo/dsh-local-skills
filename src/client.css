@@ -114,6 +114,10 @@
 .ls-selection span {
   white-space: nowrap;
 }
+.ls-directory-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
 .ls-directories {
   container-type: inline-size;
   gap: 12px;
