@@ -9,13 +9,13 @@
 **Desktop** 首次使用时先打开一次桌面应用。等正在运行的任务完成后完全退出应用，执行以下命令，再重新打开应用。
 
 ```sh
-dsh plugin --profile desktop add @nakiripolaris/dsh-local-skills@0.1.18 --ignore-scripts
+dsh plugin --profile desktop add @nakiripolaris/dsh-local-skills@0.1.19 --ignore-scripts
 ```
 
 **Web** 在运行 DSH 的机器上执行以下命令，然后重启 Web 宿主。
 
 ```sh
-dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.18 --ignore-scripts
+dsh plugin --profile web add @nakiripolaris/dsh-local-skills@0.1.19 --ignore-scripts
 ```
 
 插件声明支持 DSH `>=0.4.0-rc.1 <0.5.0-0` 和 Node.js `^22.19.0 || >=24`。已验证 DSH 0.4.0-rc.1 的 Web 端。

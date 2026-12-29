@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useRef, useState } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, IconClockOutlineRegular, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import { createHistory, historyKey, historyLimit, parseHistory, sameSearch } from './search-history.mjs'
 
 const store = createHistory()
@@ -146,19 +146,7 @@ export function SearchHistory({ history, scopes, options, reuse }) {
           setOpen(!open)
         }}
       >
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M2.1 7a6 6 0 1 1 1.1 4.6M1.5 3.5V7H5M8 4.7V8l2.3 1.4" />
-        </svg>
+        <IconClockOutlineRegular size={14} />
         <span>历史</span>
       </Button>
       {open && (
@@ -191,7 +179,7 @@ export function SearchHistory({ history, scopes, options, reuse }) {
               const description = [scope, ...flags].join(' · ')
               return (
                 <div key={JSON.stringify(item)} className="ls-history-row">
-                  <button
+                  <Button size="sm" variant="ghost"
                     type="button"
                     className="ls-reuse"
                     title={item.query}
@@ -202,7 +190,7 @@ export function SearchHistory({ history, scopes, options, reuse }) {
                   >
                     <bdi>{item.query}</bdi>
                     <span className="ls-sub">{description}</span>
-                  </button>
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -215,18 +203,7 @@ export function SearchHistory({ history, scopes, options, reuse }) {
                       history.remove(item)
                     }}
                   >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m4 4 8 8M12 4l-8 8" />
-                    </svg>
+                    <IconCloseOutlineRegular size={14} />
                   </Button>
                 </div>
               )
