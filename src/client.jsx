@@ -51,7 +51,7 @@ export function apply(ctx) {
   register('plugins.bundle.config', { key: '@nakiripolaris/dsh-local-skills' })
 }
 
-function Panel({ connection, renderFactorySlot, listeners }) {
+function Panel({ connection, renderFactorySlot, listeners, page: route, openPage, closePage }) {
   const [state, update] = useState()
   const [roots, setRoots] = useState([])
   const labels = React.useMemo(() => directoryLabels(roots), [roots])
@@ -59,6 +59,18 @@ function Panel({ connection, renderFactorySlot, listeners }) {
   const [disabled, setDisabled] = useState([])
   const [inventory, setInventory] = useState()
   const [drill, setDrill] = useState(null)
+  const detailPage = route === 'directory'
+  // Only route from the plugin tab. Bundle settings keep their inline drilldown.
+  const openDirectory = (next) => {
+    setDrill(next)
+    if (next && openPage && closePage) openPage('directory')
+  }
+  const wasDetail = React.useRef(false)
+  React.useLayoutEffect(() => {
+    if (detailPage && !drill) closePage?.()
+    else if (!detailPage && wasDetail.current) setDrill(null)
+    wasDetail.current = detailPage
+  }, [detailPage, drill, closePage])
   const [scanning, setScanning] = useState(null)
   const [scan, setScan] = useState(null)
   const [epoch, bump] = React.useReducer((n) => n + 1, 0)
@@ -197,11 +209,19 @@ function Panel({ connection, renderFactorySlot, listeners }) {
             <strong>{alias}</strong>
           )}
           {!scan && name !== alias && <span>原名 {name}</span>}
-          {item.reserved && <Tag className="ls-badge" tone="neutral">其他目录已选用此副本</Tag>}
+          {item.reserved && (
+            <Tag className="ls-badge" tone="neutral">
+              其他目录已选用此副本
+            </Tag>
+          )}
           {item.conflict && <span className="ls-warn">同名不同内容</span>}
           {item.aliasTaken && <span className="ls-warn">本地调用名已占用</span>}
           {item.occupied && <span className="ls-warn">DSH 已占用</span>}
-          {item.paths?.length > 1 && <Tag className="ls-badge" tone="neutral">合并 {item.paths.length} 份</Tag>}
+          {item.paths?.length > 1 && (
+            <Tag className="ls-badge" tone="neutral">
+              合并 {item.paths.length} 份
+            </Tag>
+          )}
           <span className="ls-grow" />
           {scan
             ? button(open ? '收起' : '查看正文', () =>
@@ -278,25 +298,29 @@ function Panel({ connection, renderFactorySlot, listeners }) {
   const conflictCount = scan?.items.filter((i) => i.conflict || i.occupied || i.aliasTaken).length
   return (
     <section className="ls-panel" aria-busy={locked}>
-      <div className="ls-header">
-        <div className="ls-row">
-          <h2>本地技能</h2>
-          <span className="ls-grow ls-sub">v{version}</span>
-          {state && (
-            <span role="status"><Tag tone="info">
-              {state.syncing
-                ? '正在同步…'
-                : state.roots.length > state.disabled.length
-                  ? '自动同步中'
-                  : '暂无启用目录'}
-            </Tag></span>
-          )}
-          {error && button('重新载入', () => run('list'))}
+      {!detailPage && (
+        <div className="ls-header">
+          <div className="ls-row">
+            <h2>本地技能</h2>
+            <span className="ls-grow ls-sub">v{version}</span>
+            {state && (
+              <span role="status">
+                <Tag tone="info">
+                  {state.syncing
+                    ? '正在同步…'
+                    : state.roots.length > state.disabled.length
+                      ? '自动同步中'
+                      : '暂无启用目录'}
+                </Tag>
+              </span>
+            )}
+            {error && button('重新载入', () => run('list'))}
+          </div>
+          <div className="ls-sub">
+            只添加可信目录。文件增删或修改会自动同步，无冲突的新技能会直接启用。同名不同内容时，点击冲突数量对比并选用版本。
+          </div>
         </div>
-        <div className="ls-sub">
-          只添加可信目录。文件增删或修改会自动同步，无冲突的新技能会直接启用。同名不同内容时，点击冲突数量对比并选用版本。
-        </div>
-      </div>
+      )}
       {state && (
         <>
           <Directories
@@ -321,9 +345,10 @@ function Panel({ connection, renderFactorySlot, listeners }) {
               setInventory(next.inventory)
             }}
             drill={drill}
-            setDrill={setDrill}
+            setDrill={openDirectory}
+            detailPage={detailPage}
           />
-          {!scan && !!state.issues?.length && (
+          {!detailPage && !scan && !!state.issues?.length && (
             <details className="ls-warn">
               <summary>同步提示 · {state.issues.length} 条</summary>
               {state.issues.map((v, i) => (
