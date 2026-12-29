@@ -3,23 +3,11 @@ import { useState } from 'react'
 import { directoryStats } from './inventory.js'
 import { directoryPickerSlot } from './directory-picker.mjs'
 import { Conflicts } from './conflicts.jsx'
-import { Button, Input, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, Switch, IconFolderOpenOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives'
 
 function Folder() {
   return (
-    <svg
-      aria-hidden="true"
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinejoin="round"
-    >
-      <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-      <path d="M3 10h18" />
-    </svg>
+    <IconFolderOpenOutlineRegular size={14} />
   )
 }
 
@@ -90,7 +78,7 @@ function Drilldown({ stats, metric, all, close }) {
             <div key={row.path} className="ls-match">
               <div className="ls-row">
                 <strong>{row.name}</strong>
-                {row.duplicates && <span className="ls-badge">内容相同</span>}
+                {row.duplicates && <Tag className="ls-badge" tone="neutral">内容相同</Tag>}
                 {row.conflict && <span className="ls-warn">同名不同内容</span>}
                 {row.occupied && <span className="ls-warn">DSH 已占用</span>}
                 {row.aliasTaken && <span className="ls-warn">调用名已被其他本地技能占用</span>}
@@ -375,7 +363,7 @@ export function Directories({
                     <td key={key} className="ls-metric">
                       <span className="ls-mobile">{title}</span>
                       {stat.at ? (
-                        <button
+                        <Button size="sm" variant={active?.root === path && drill.metric === key ? 'primary' : 'outline'}
                           className="ls-count"
                           type="button"
                           title={'查看' + title + ' · ' + path}
@@ -395,7 +383,7 @@ export function Directories({
                           {key === 'conflicts' && savedLabel && (
                             <small className="ls-resolved">{savedLabel}</small>
                           )}
-                        </button>
+                        </Button>
                       ) : (
                         <span title="尚未扫描">—</span>
                       )}

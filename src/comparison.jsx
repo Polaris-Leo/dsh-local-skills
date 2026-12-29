@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useMemo, useState } from 'react'
-import { Button, Input, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, Menu, IconChevronDownOutlineRegular, IconSearchOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives'
 import { changeCursor, lineDiff, visibleRows } from './diff.mjs'
 import { findMatches, highlightParts, readMatches } from './search.mjs'
 import { SearchHistory, useSearchHistory } from './history.jsx'
@@ -111,9 +111,7 @@ function Picker({ label, items, value, disabled, change, expanded, variant = 'gh
           onClick={() => setOpen(!open)}
         >
           {title}
-          <svg width="12" height="12" aria-hidden="true" viewBox="0 0 12 12" fill="none">
-            <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          </svg>
+          <IconChevronDownOutlineRegular size={14} />
         </Button>
       }
     />
@@ -299,18 +297,7 @@ function TextDiff({ left, right, search: settings, setSearch, expanded }) {
             className="ls-find-input"
             ref={input}
             icon={
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              >
-                <circle cx="7" cy="7" r="4.75" />
-                <path d="M10.5 10.5 14 14" />
-              </svg>
+              <IconSearchOutlineRegular size={14} />
             }
             aria-label={scope === 'both' ? '搜索左右版本' : placeholder}
             placeholder={regex ? '输入正则表达式' : placeholder}
@@ -335,7 +322,7 @@ function TextDiff({ left, right, search: settings, setSearch, expanded }) {
               <Button
                 key={key}
                 size="sm"
-                variant="ghost"
+                variant={settings[key] ? 'primary' : 'ghost'}
                 aria-label={label}
                 title={label}
                 aria-pressed={!!settings[key]}
@@ -418,9 +405,9 @@ function TextDiff({ left, right, search: settings, setSearch, expanded }) {
       {left !== right && (
         <div className="ls-row ls-diff-stats">
           {['added', 'removed', 'modified'].map((kind) => (
-            <span key={kind} data-kind={kind}>
+            <Tag key={kind} tone={{ added: 'success', removed: 'danger', modified: 'info' }[kind]}>
               {types[kind]} {plan[kind]} 行
-            </span>
+            </Tag>
           ))}
           <span className="ls-grow" />
           <div className="ls-diff-nav" role="group" aria-label="差异导航">
@@ -477,7 +464,7 @@ function TextDiff({ left, right, search: settings, setSearch, expanded }) {
         <div ref={body} tabIndex={0} role="region" aria-label="逐行差异" className="ls-diff-body">
           {rows.map((row, k) =>
             row.skip ? (
-              <button
+              <Button size="sm" variant="ghost"
                 type="button"
                 className="ls-diff-gap"
                 key={k}
@@ -490,7 +477,7 @@ function TextDiff({ left, right, search: settings, setSearch, expanded }) {
                 }
               >
                 展开全文 · 此处省略 {row.skip} 行相同内容
-              </button>
+              </Button>
             ) : (
               <DiffLine
                 key={k}
@@ -600,7 +587,7 @@ export function Comparison({
           </code>
           <span className="ls-grow" />
           {chosen ? (
-            <span className="ls-badge">已选用</span>
+            <Tag className="ls-badge" tone="neutral">已选用</Tag>
           ) : (
             <Button
               size="sm"

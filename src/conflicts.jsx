@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useState } from 'react'
-import { Button, Input } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, IconFullscreenOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives'
 import { owner } from './inventory.js'
 import { Comparison } from './comparison.jsx'
 
@@ -24,7 +24,7 @@ function Version({ row, label, choice, blocked, locked, run, select, working }) 
           {preview === null ? '查看正文' : '收起正文'}
         </Button>
         {current && choice.active ? (
-          <span className="ls-badge">已选用</span>
+          <Tag className="ls-badge" tone="neutral">已选用</Tag>
         ) : (
           <Button size="sm" variant="outline" disabled={locked || blocked} onClick={() => select(input)}>
             {working ? '正在保存…' : choice?.active ? '改用此版本' : '使用此版本'}
@@ -184,20 +184,7 @@ export function Conflicts({ stats, all, choices, labels, locked, scan, paused, s
           {viewing && (
             <span className="ls-resize">
               <Button size="sm" variant="outline" onClick={resizeComparison}>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinejoin="round"
-                >
-                  <path
-                    d={expanded ? 'M1 5h4V1m6 0v4h4M1 11h4v4m6 0v-4h4' : 'M2 6V2h4m4 0h4v4M2 10v4h4m4 0h4v-4'}
-                  />
-                </svg>
+                <IconFullscreenOutlineRegular size={14} />
                 {expanded ? '退出全屏' : '全屏查看'}
               </Button>
             </span>

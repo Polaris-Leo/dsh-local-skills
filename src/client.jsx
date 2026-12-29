@@ -3,7 +3,7 @@ import { Directories } from './directories.jsx'
 import { version } from '../package.json'
 import * as React from 'react'
 import { useState, useEffect } from 'react'
-import { Button, Input, Checkbox } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, Checkbox, Tag } from '@deepseek-ai/dsh-client-ui-primitives'
 
 export const inject = ['slots', 'connection']
 export function apply(ctx) {
@@ -197,11 +197,11 @@ function Panel({ connection, renderFactorySlot, listeners }) {
             <strong>{alias}</strong>
           )}
           {!scan && name !== alias && <span>原名 {name}</span>}
-          {item.reserved && <span className="ls-badge">其他目录已选用此副本</span>}
+          {item.reserved && <Tag className="ls-badge" tone="neutral">其他目录已选用此副本</Tag>}
           {item.conflict && <span className="ls-warn">同名不同内容</span>}
           {item.aliasTaken && <span className="ls-warn">本地调用名已占用</span>}
           {item.occupied && <span className="ls-warn">DSH 已占用</span>}
-          {item.paths?.length > 1 && <span className="ls-badge">合并 {item.paths.length} 份</span>}
+          {item.paths?.length > 1 && <Tag className="ls-badge" tone="neutral">合并 {item.paths.length} 份</Tag>}
           <span className="ls-grow" />
           {scan
             ? button(open ? '收起' : '查看正文', () =>
@@ -283,13 +283,13 @@ function Panel({ connection, renderFactorySlot, listeners }) {
           <h2>本地技能</h2>
           <span className="ls-grow ls-sub">v{version}</span>
           {state && (
-            <span role="status" className="ls-badge">
+            <span role="status"><Tag tone="info">
               {state.syncing
                 ? '正在同步…'
                 : state.roots.length > state.disabled.length
                   ? '自动同步中'
                   : '暂无启用目录'}
-            </span>
+            </Tag></span>
           )}
           {error && button('重新载入', () => run('list'))}
         </div>
