@@ -1,3 +1,4 @@
+import '../scripts/isolated-env.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chmod, readFile, symlink, writeFile } from 'node:fs/promises'
